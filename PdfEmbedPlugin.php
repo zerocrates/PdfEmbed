@@ -77,6 +77,7 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
         $attrs['data'] = $pdfPath;
         $attrs['type'] = 'application/pdf';
         $attrs['style'] = "width: 100%; height: {$height}px";
+        $attrs['title'] = $file->getAltText() ?: $file->getProperty('display_title');
         $attrString = tag_attributes($attrs);
         $fallback = '<a href="' . html_escape($pdfPath) . '">' . metadata($file, 'display_title') . '</a>';
 
@@ -94,7 +95,7 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
             . '?file=' . rawurlencode($file->getWebPath('original'))
             . $hash;
         $attrs['style'] = "width: 100%; height: {$height}px";
-        $attrs['title'] = $file->original_filename;
+        $attrs['title'] = $file->getAltText() ?: $file->getProperty('display_title');
         $attrString = tag_attributes($attrs);
 
         return "<iframe {$attrString}></iframe>";
