@@ -7372,7 +7372,7 @@ body {
   outline: none;
 
   &:focus {
-    border-color: #0a84ff;
+    outline: var(--focus-ring-outline);
   }
 }
 
@@ -7599,6 +7599,11 @@ dialog :link {
     &::before {
       background-color: var(--toolbar-icon-hover-bg-color);
     }
+  }
+
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
   }
 
   &:is([disabled="disabled"], [disabled]) {
@@ -8138,6 +8143,10 @@ dialog :link {
     &:is(:hover, :focus-visible) {
       background-color: var(--button-hover-color);
       color: var(--button-hover-text-color);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-outline);
     }
   }
 
