@@ -13,7 +13,9 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
     private static $exts = array('pdf');
     private static $defaultSettings = array(
         'height' => 500,
-        'pdf_embed_type' => 'object'
+        'pdf_embed_type' => 'object',
+        'color_scheme' => 'auto',
+        'zoom' => 'auto',
     );
     private static $settings = array();
 
@@ -55,6 +57,8 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
     {
         $settings['height'] = (int) $_POST['height'];
         $settings['pdf_embed_type'] = $_POST['pdf_embed_type'];
+        $settings['color_scheme'] = $_POST['color_scheme'];
+        $settings['zoom'] = $_POST['zoom'];
 
         self::_setSettings($settings);
     }
@@ -72,11 +76,10 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
 
     public static function embedPdfObject($file, $options)
     {
-        $height = (int) $options['height'];
-        $pdfPath = $file->getWebPath('original');
+        $pdfPath = $file->getWebPath('original') . self::getFragment($options);
         $attrs['data'] = $pdfPath;
         $attrs['type'] = 'application/pdf';
-        $attrs['style'] = "width: 100%; height: {$height}px";
+        $attrs['style'] = self::getStyle($options);
         $attrs['title'] = $file->getAltText() ?: $file->getProperty('display_title');
         $attrString = tag_attributes($attrs);
         $fallback = '<a href="' . html_escape($pdfPath) . '">' . metadata($file, 'display_title') . '</a>';
@@ -86,26 +89,40 @@ class PdfEmbedPlugin extends Omeka_Plugin_AbstractPlugin
 
     public static function embedPdfJs($file, $options)
     {
-        $height = (int) $options['height'];
         $pdfJsViewer = web_path_to('pdf-embed-js/web/viewer.html');
-        $hash = (($lang = get_html_lang()) == 'en-US')
-              ? ''
-              : '#locale=' . rawurlencode($lang);
         $attrs['src'] = $pdfJsViewer
             . '?file=' . rawurlencode($file->getWebPath('original'))
-            . $hash;
-        $attrs['style'] = "width: 100%; height: {$height}px";
+            . self::getFragment($options);
+        $attrs['style'] = self::getStyle($options);
         $attrs['title'] = $file->getAltText() ?: $file->getProperty('display_title');
         $attrString = tag_attributes($attrs);
 
         return "<iframe {$attrString}></iframe>";
     }
 
+    public static function getStyle($options)
+    {
+        $height = (int) $options['height'];
+        $style = "width: 100%; height: {$height}px; border: 1px solid black";
+        if (in_array($options['color_scheme'], ['light', 'dark'])) {
+            $style .= "; color-scheme: {$options['color_scheme']}";
+        }
+        return $style;
+    }
+
+    public static function getFragment($options)
+    {
+        if (in_array($options['zoom'], ['Fit', 'FitV', 'FitH'])) {
+            return "#view={$options['zoom']}&zoom={$options['zoom']}";
+        }
+        return '';
+    }
+
     public static function _getSettings()
     {
         if (!self::$settings) {
             $settings = json_decode(get_option(self::OPTION_NAME), true);
-            self::$settings = $settings ? $settings : array();
+            self::$settings = $settings ? $settings + self::$defaultSettings : self::$defaultSettings;
         }
         return self::$settings;
     }

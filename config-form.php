@@ -38,4 +38,39 @@
             ?>
         </div>
     </div>
+    <div class="field">
+        <div class="two columns alpha">
+            <?php echo $view->formLabel('color_scheme', __('Color Scheme')); ?>
+        </div>
+        <div class="inputs">
+            <p class="explanation">
+                <?php echo __('Color scheme for the viewer. If Embed Type is set to Object, support depends on the user\'s browser.'); ?>
+            </p>
+            <?php
+            echo $view->formSelect('color_scheme', $settings['color_scheme'], [], [
+                'auto' => 'Auto',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ]);
+            ?>
+        </div>
+    </div>
+    <div class="field">
+        <div class="two columns alpha">
+            <?php echo $view->formLabel('zoom', __('Initial Zoom')); ?>
+        </div>
+        <div class="inputs">
+            <p class="explanation">
+                <?php echo __('Initial zoom setting for the viewer.'); ?>
+            </p>
+            <?php
+            echo $view->formSelect('zoom', $settings['zoom'], [], [
+                'auto' => 'Auto',
+                'Fit' => 'Fit to page',
+                'FitV' => 'Fit to page height',
+                'FitH' => 'Fit to page width',
+            ]);
+            ?>
+        </div>
+    </div>
 </div>
